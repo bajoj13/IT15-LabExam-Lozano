@@ -1,0 +1,55 @@
+@model IEnumerable<LabExam1.Models.Payroll>
+
+@{
+    ViewData["Title"] = "Employee Payroll";
+    var employeeName = ViewData["EmployeeName"] as string ?? "Employee";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+        <h1 class="h3 mb-0">Payroll Records</h1>
+        <p class="text-muted mb-0">Showing payroll entries for @employeeName.</p>
+    </div>
+    <a class="btn btn-outline-secondary" asp-action="Index">Back to Employees</a>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-striped table-hover mb-0 align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th>ID</th>
+                        <th>Date</th>
+                        <th class="text-end">Days Worked</th>
+                        <th class="text-end">Gross Pay</th>
+                        <th class="text-end">Deduction</th>
+                        <th class="text-end">Net Pay</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model.Any())
+                    {
+                        foreach (var payroll in Model)
+                        {
+                            <tr>
+                                <td>@payroll.PayrollId</td>
+                                <td>@payroll.Date.ToString("yyyy-MM-dd")</td>
+                                <td class="text-end">@payroll.DaysWorked</td>
+                                <td class="text-end">@payroll.GrossPay.ToString("N2")</td>
+                                <td class="text-end">@payroll.Deduction.ToString("N2")</td>
+                                <td class="text-end">@payroll.NetPay.ToString("N2")</td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="6" class="text-center py-4 text-muted">No payroll records found for this employee.</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

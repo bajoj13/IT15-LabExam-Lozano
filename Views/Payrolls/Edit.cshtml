@@ -1,0 +1,131 @@
+@model Payroll
+
+@{
+    ViewData["Title"] = "Edit Payroll";
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-8 col-xl-7">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h1 class="h4 mb-3">Edit Payroll</h1>
+                <form asp-action="Edit" asp-route-id="@Model.PayrollId" method="post">
+                    <input type="hidden" asp-for="PayrollId" />
+                    <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label asp-for="EmployeeId" class="form-label">Employee</label>
+                            <select asp-for="EmployeeId" asp-items="ViewBag.EmployeeId" class="form-select" id="employeeSelect"></select>
+                            <span asp-validation-for="EmployeeId" class="text-danger"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="Date" class="form-label"></label>
+                            <input asp-for="Date" type="date" class="form-control" />
+                            <span asp-validation-for="Date" class="text-danger"></span>
+                        </div>
+                        <div class="col-md-4">
+                            <label asp-for="DaysWorked" class="form-label"></label>
+                            <input asp-for="DaysWorked" class="form-control" id="daysWorked" />
+                            <span asp-validation-for="DaysWorked" class="text-danger"></span>
+                        </div>
+                        <div class="col-md-4">
+                            <label asp-for="Deduction" class="form-label"></label>
+                            <input asp-for="Deduction" class="form-control" id="deduction" />
+                            <span asp-validation-for="Deduction" class="text-danger"></span>
+                        </div>
+                    </div>
+
+                    <div class="row g-3 mt-3 p-3 bg-light rounded">
+                        <h5 class="col-12 mb-0">Computed Pay Summary</h5>
+                        <div class="col-md-6">
+                            <label class="form-label">Gross Pay</label>
+                            <div class="input-group">
+                                <span class="input-group-text">₱</span>
+                                <input type="text" class="form-control" id="grossPay" readonly />
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Net Pay</label>
+                            <div class="input-group">
+                                <span class="input-group-text">₱</span>
+                                <input type="text" class="form-control" id="netPay" readonly />
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="d-flex gap-2 mt-4">
+                        <button type="submit" class="btn btn-primary">Save Changes</button>
+                        <a asp-action="Index" class="btn btn-outline-secondary">Back to List</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{ await Html.RenderPartialAsync("_ValidationScriptsPartial"); }
+    <script>
+        const employeeSelect = document.getElementById('employeeSelect');
+        const daysWorkedInput = document.getElementById('daysWorked');
+        const deductionInput = document.getElementById('deduction');
+        const grossPayDisplay = document.getElementById('grossPay');
+        const netPayDisplay = document.getElementById('netPay');
+
+        // Store daily rates fetched from employees
+        const employeeRates = {};
+
+        // Fetch employee data to build daily rate map
+        async function loadEmployeeRates() {
+            try {
+                const options = employeeSelect.querySelectorAll('option');
+                options.forEach(option => {
+                    if (option.value) {
+                        employeeRates[option.value] = 0;
+                    }
+                });
+                
+                // Fetch all employees with their daily rates
+                const response = await fetch('/api/employees');
+                if (response.ok) {
+                    const employees = await response.json();
+                    employees.forEach(emp => {
+                        employeeRates[emp.employeeId] = emp.dailyRate;
+                    });
+                }
+                
+                // Calculate on load
+                calculatePay();
+            } catch (error) {
+                console.log('Could not auto-load employee rates');
+            }
+        }
+
+        // Calculate and display gross pay and net pay
+        function calculatePay() {
+            const selectedEmployeeId = employeeSelect.value;
+            const daysWorked = parseFloat(daysWorkedInput.value) || 0;
+            const deduction = parseFloat(deductionInput.value) || 0;
+
+            let dailyRate = 0;
+            if (selectedEmployeeId && employeeRates[selectedEmployeeId] !== undefined) {
+                dailyRate = employeeRates[selectedEmployeeId];
+            }
+
+            const grossPay = daysWorked * dailyRate;
+            const netPay = grossPay - deduction;
+
+            grossPayDisplay.value = grossPay.toFixed(2);
+            netPayDisplay.value = netPay.toFixed(2);
+        }
+
+        // Add event listeners
+        employeeSelect.addEventListener('change', calculatePay);
+        daysWorkedInput.addEventListener('input', calculatePay);
+        deductionInput.addEventListener('input', calculatePay);
+
+        // Load employee rates on page load
+        window.addEventListener('DOMContentLoaded', loadEmployeeRates);
+    </script>
+}

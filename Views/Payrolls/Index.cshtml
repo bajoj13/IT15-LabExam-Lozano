@@ -1,0 +1,61 @@
+@model IEnumerable<Payroll>
+
+@{
+    ViewData["Title"] = "Payroll";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+        <h1 class="h3 mb-0">Payroll</h1>
+        <p class="text-muted mb-0">Track computed gross and net pay for each employee.</p>
+    </div>
+    <a class="btn btn-primary" asp-action="Create">Add Payroll</a>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-striped table-hover mb-0 align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th>ID</th>
+                        <th>Employee</th>
+                        <th>Date</th>
+                        <th class="text-end">Days</th>
+                        <th class="text-end">Gross</th>
+                        <th class="text-end">Deduction</th>
+                        <th class="text-end">Net</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model.Any())
+                    {
+                        foreach (var item in Model)
+                        {
+                            <tr>
+                                <td>@item.PayrollId</td>
+                                <td>@(item.Employee is null ? "Unknown Employee" : $"{item.Employee.FirstName} {item.Employee.LastName}")</td>
+                                <td>@item.Date.ToString("yyyy-MM-dd")</td>
+                                <td class="text-end">@item.DaysWorked</td>
+                                <td class="text-end">@item.GrossPay.ToString("N2")</td>
+                                <td class="text-end">@item.Deduction.ToString("N2")</td>
+                                <td class="text-end">@item.NetPay.ToString("N2")</td>
+                                <td class="text-end">
+                                    <a class="btn btn-sm btn-outline-secondary" asp-action="Edit" asp-route-id="@item.PayrollId">Edit</a>
+                                    <a class="btn btn-sm btn-outline-danger ms-1" asp-action="Delete" asp-route-id="@item.PayrollId">Delete</a>
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="8" class="text-center py-4 text-muted">No payroll records found.</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
